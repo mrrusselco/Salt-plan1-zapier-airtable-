@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Salt Lagos — Plan 1: Order Management System (Zapier + Airtable)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700;800&family=Jost:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --black: #0D0D0D;
+    --salt: #FAFAF7;
+    --gold: #C49A3C;
+    --warm: #8C6A3F;
+    --muted: #6B6558;
+    --border: #E2DDD6;
+    --rose: #C0392B;
+    --sage: #2E7D5A;
+    --sky: #1E5FA3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: #FFFFFF;
+    color: var(--black);
+    font-size: 14.5px;
+    line-height: 1.8;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 60px 44px;
+  }
+
+  /* COVER */
+  .cover {
+    text-align: center;
+    padding: 70px 0 80px;
+    margin-bottom: 70px;
+    position: relative;
+  }
+
+  .cover-rule {
+    width: 100%;
+    height: 1px;
+    background: var(--black);
+    margin-bottom: 40px;
+  }
+
+  .plan-badge {
+    display: inline-block;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+  }
+
+  h1.title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 58px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -1px;
+    line-height: 1.05;
+    margin-bottom: 8px;
+  }
+
+  .title-accent {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .tagline {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin: 18px 0 32px;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .meta-row span::before {
+    content: "— ";
+    color: var(--gold);
+  }
+
+  /* SECTIONS */
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--black);
+    margin: 64px 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--black);
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .sec-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    font-weight: 400;
+  }
+
+  h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--black);
+    margin: 30px 0 10px;
+  }
+
+  p { margin-bottom: 15px; color: #2A2A2A; font-weight: 300; }
+
+  strong { font-weight: 600; color: var(--black); }
+
+  /* CALLOUTS */
+  .callout {
+    border-radius: 0;
+    padding: 20px 24px;
+    margin: 22px 0;
+    border-left: 3px solid;
+  }
+
+  .callout-problem { border-color: var(--rose); background: #FDF3F2; }
+  .callout-solution { border-color: var(--sage); background: #F3FAF6; }
+  .callout-info { border-color: var(--gold); background: #FBF8F2; }
+  .callout-new { border-color: var(--sky); background: #F2F6FC; }
+
+  .callout-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .label-red { color: var(--rose); }
+  .label-green { color: var(--sage); }
+  .label-gold { color: var(--gold); }
+  .label-blue { color: var(--sky); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13.5px; }
+
+  th {
+    background: var(--black);
+    color: white;
+    padding: 10px 16px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
+
+  td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; font-weight: 300; }
+  tr:nth-child(even) td { background: var(--salt); }
+
+  .cost-total td { background: var(--black) !important; color: white !important; font-weight: 600; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: .5px;
+  }
+
+  .b-amber { background: #FEF3C7; color: #92400E; }
+  .b-blue  { background: #DBEAFE; color: #1E40AF; }
+  .b-purple{ background: #EDE9FE; color: #5B21B6; }
+  .b-orange{ background: #FFEDD5; color: #9A3412; }
+  .b-green { background: #D1FAE5; color: #065F46; }
+  .b-pink  { background: #FCE7F3; color: #9D174D; }
+  .b-sky   { background: #E0F2FE; color: #0C4A6E; }
+
+  /* CHECKLIST */
+  .cl { list-style: none; margin: 14px 0; }
+  .cl li { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: flex-start; font-weight: 300; }
+  .cl li:last-child { border-bottom: none; }
+  .ck { flex-shrink: 0; margin-top: 3px; font-size: 13px; }
+  .ck-no { color: var(--rose); }
+  .ck-yes { color: var(--sage); }
+  .ck-new { color: var(--sky); }
+
+  /* FLOW */
+  .flow-wrap { overflow-x: auto; margin: 28px 0; }
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    min-width: 600px;
+  }
+
+  .flow-step { flex: 1; text-align: center; position: relative; }
+
+  .flow-box {
+    border-radius: 4px;
+    padding: 18px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .flow-arrow { display: flex; align-items: center; justify-content: center; padding: 0 6px; color: var(--gold); font-size: 20px; flex-shrink: 0; }
+
+  /* DEPT GRID */
+  .dept-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0; }
+  .dept-card { padding: 20px; border: 1px solid var(--border); border-top: 3px solid; }
+  .dept-icon { font-size: 26px; margin-bottom: 8px; }
+  .dept-name { font-weight: 600; font-size: 14px; color: var(--black); margin-bottom: 8px; }
+  .dept-list { list-style: none; font-size: 12.5px; color: var(--muted); font-weight: 300; }
+  .dept-list li { margin-bottom: 5px; padding-left: 14px; position: relative; }
+  .dept-list li::before { content: "→"; position: absolute; left: 0; color: var(--gold); }
+
+  /* TIMELINE */
+  .tl { margin: 22px 0; }
+  .tl-item { display: flex; gap: 20px; padding-bottom: 28px; position: relative; }
+  .tl-item::before { content:''; position:absolute; left:18px; top:38px; bottom:0; width:1px; background:var(--border); }
+  .tl-item:last-child::before { display:none; }
+  .tl-dot { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; border: 1px solid var(--border); }
+  .tl-content { flex: 1; padding-top: 6px; }
+  .tl-title { font-weight: 600; color: var(--black); margin-bottom: 4px; }
+  .tl-desc { font-size: 13px; color: var(--muted); font-weight: 300; }
+
+  /* FOOTER */
+  .doc-footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--black); display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: .5px; }
+
+  code { font-family: 'DM Mono', monospace; background: var(--salt); border: 1px solid var(--border); padding: 2px 7px; font-size: 12.5px; color: var(--warm); }
+
+  @media print { body { padding: 20px; } h2 { page-break-before: always; } }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-rule"></div>
+  <div class="plan-badge">Plan 01 — Zapier + Airtable</div>
+  <h1 class="title">Salt Lagos<br/><span class="title-accent">Order Management</span><br/>System</h1>
+  <p class="tagline">Internal Systems Proposal · February 2026</p>
+  <div class="meta-row">
+    <span>5 Order Channels</span>
+    <span>3 Departments</span>
+    <span>Ikoyi, Lagos</span>
+    <span>saltlagos.com</span>
+  </div>
+  <div class="cover-rule" style="margin-top: 40px; margin-bottom: 0;"></div>
+</div>
+
+
+<!-- 01 ABOUT SALT -->
+<h2><span class="sec-num">01</span> About Salt Lagos</h2>
+
+<p>Salt Lagos is a premium dessert and baking company founded in 2014 by Chef Modupe Emmanuel — a Le Cordon Bleu-trained chef and former lawyer based in Ikoyi, Lagos. Featured on CNN's "Inside Africa," Salt is recognised as one of Lagos's finest cake and pastry brands, known for handcrafted Swiss Meringue Buttercream cakes, custom event desserts, pastries, cookies, granola, and savoury treats.</p>
+
+<p>All orders are pre-ordered with a minimum of <strong>48 hours' notice</strong> (96 hours for wedding cakes). The business operates Monday–Saturday, 10am–5pm from a single kitchen in Ikoyi, serving customers via delivery (limited Lagos zones) and in-store pickup. Salt actively directs customers away from DM orders on social media, preferring email and website orders — yet social media enquiries still arrive and require proper handling.</p>
+
+<div class="callout callout-info">
+  <div class="callout-label label-gold">📌 Key Context</div>
+  <p style="margin:0">Salt Lagos currently operates across <strong>five inbound channels</strong>: their Shopify website, Gmail (info@saltlagos.com / events@saltlagos.com), phone (+234 903 000 1087), WhatsApp (+234 809 742 3996), and Instagram/social media DMs. Despite the "No DM Orders" policy on Instagram, enquiries still come through social — and the lack of a unified system means these and email orders frequently go unread or untracked.</p>
+</div>
+
+
+<!-- 02 PROBLEM STATEMENT -->
+<h2><span class="sec-num">02</span> Problem Statement</h2>
+
+<div class="callout callout-problem">
+  <div class="callout-label label-red">⚠ Current Pain Points</div>
+  <ul class="cl">
+    <li><span class="ck ck-no">✗</span><span><strong>Unread email orders.</strong> Gmail does not alert the team when an order email sits unread. High-value orders (especially events and wedding cakes) get missed or responded to late.</span></li>
+    <li><span class="ck ck-no">✗</span><span><strong>No unified order view.</strong> Shopify, Gmail, phone, WhatsApp, and social media enquiries exist in five completely separate places with no single dashboard.</span></li>
+    <li><span class="ck ck-no">✗</span><span><strong>Social media enquiries fall through the cracks.</strong> Despite the "No DM Orders" policy, customers regularly message on Instagram and other platforms. These are either ignored or handled inconsistently.</span></li>
+    <li><span class="ck ck-no">✗</span><span><strong>Manual department handoffs.</strong> After confirmation, kitchen and delivery teams are informed manually — by word of mouth or WhatsApp message — causing errors and delays.</span></li>
+    <li><span class="ck ck-no">✗</span><span><strong>No production visibility.</strong> Management cannot see which orders are being baked, which are ready for delivery, or which are completed without asking staff directly.</span></li>
+    <li><span class="ck ck-no">✗</span><span><strong>Phone/WhatsApp orders unlogged.</strong> Despite the FAQ specifying no phone orders, some still come through WhatsApp. These are rarely tracked properly.</span></li>
+  </ul>
+</div>
+
+<div class="callout callout-solution">
+  <div class="callout-label label-green">✔ What This Plan Solves</div>
+  <p style="margin:0">Plan 1 uses <strong>Zapier as the automation engine</strong> and <strong>Airtable as the central order database</strong>, connecting all five of Salt's inbound channels into one real-time dashboard. Unread email alerts fire instantly. Social media enquiries are routed and logged. Department status updates propagate automatically. Management sees everything at a glance.</p>
+</div>
+
+
+<!-- 03 SYSTEM ARCHITECTURE -->
+<h2><span class="sec-num">03</span> System Architecture</h2>
+
+<div class="flow-wrap">
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-box" style="background:#EDE9FE; color:#5B21B6;">
+        <span style="font-size:20px">📥</span>
+        <span>5-Channel<br/>Intake</span>
+      </div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-box" style="background:#FEF3C7; color:#92400E;">
+        <span style="font-size:20px">⚡</span>
+        <span>Zapier<br/>Automation</span>
+      </div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-box" style="background:#E0F2FE; color:#0C4A6E;">
+        <span style="font-size:20px">🗄</span>
+        <span>Airtable<br/>Database</span>
+      </div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-box" style="background:#DBEAFE; color:#1E40AF;">
+        <span style="font-size:20px">📊</span>
+        <span>Salt<br/>Dashboard</span>
+      </div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-box" style="background:#D1FAE5; color:#065F46;">
+        <span style="font-size:20px">🔔</span>
+        <span>Dept<br/>Alerts</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 04 ORDER CHANNELS -->
+<h2><span class="sec-num">04</span> Order Channels — All Five Sources</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Channel</th>
+      <th>How It Enters the System</th>
+      <th>Auto-Reply to Customer</th>
+      <th>Unread Alert</th>
+      <th>First Notified</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>🛒 Shopify Website</strong></td>
+      <td>Shopify webhook → Zapier → Airtable. Fully automatic, real-time.</td>
+      <td>Shopify order confirmation sent natively</td>
+      <td>Auto-logged, no unread issue</td>
+      <td>Kitchen + Sales via dashboard</td>
+    </tr>
+    <tr>
+      <td><strong>✉ Gmail (info@ / events@)</strong></td>
+      <td>Gmail label filter → Zapier picks up within 1–5 min → creates Airtable record</td>
+      <td>Zapier sends auto-reply acknowledging receipt</td>
+      <td><strong>Red badge + WhatsApp alert fires immediately</strong></td>
+      <td>Sales/Admin via WhatsApp + dashboard</td>
+    </tr>
+    <tr>
+      <td><strong>☎ Phone</strong></td>
+      <td>Staff manually enters order via "Add Order" form on dashboard</td>
+      <td>Staff sends WhatsApp/email confirmation manually</td>
+      <td>N/A — staff took the call</td>
+      <td>Kitchen via dashboard update</td>
+    </tr>
+    <tr>
+      <td><strong>💬 WhatsApp (+234 809...)</strong></td>
+      <td>Staff manually enters or Zapier + WhatsApp Business API logs enquiry</td>
+      <td>Automated WhatsApp reply: "Thanks! To place your order officially, please visit saltlagos.com or email info@saltlagos.com"</td>
+      <td>WhatsApp Business notifies team</td>
+      <td>Sales/Admin</td>
+    </tr>
+    <tr>
+      <td><strong>📱 Social Media (Instagram/Facebook)</strong></td>
+      <td>Zapier + Meta Business Suite integration logs DMs as "Enquiry" tickets in Airtable. Staff reviews and converts to order if valid.</td>
+      <td>Automated DM response sent: "Hi! We don't take orders via DM. Please order at saltlagos.com or email info@saltlagos.com 🍰"</td>
+      <td>Dashboard shows new social enquiries in orange</td>
+      <td>Sales/Admin reviews and responds</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-new">
+  <div class="callout-label label-blue">📱 New: Social Media Channel Handling</div>
+  <p>Salt's Instagram (@saltlagos, 43K followers) is a major discovery channel. Despite the "No DM Orders" policy, customers regularly message with order enquiries. The system handles this in two ways:</p>
+  <ul class="cl">
+    <li><span class="ck ck-new">→</span><span><strong>Auto-DM reply:</strong> An instant automated response is sent to anyone who messages on Instagram, Facebook, or Twitter/X, politely redirecting them to the website or email. This alone reduces lost enquiries significantly.</span></li>
+    <li><span class="ck ck-new">→</span><span><strong>Enquiry logging:</strong> All DMs are captured in Airtable as "Social Enquiry" tickets so Sales/Admin can see them on the dashboard and follow up where appropriate — particularly for large or event orders where the customer may not redirect themselves.</span></li>
+    <li><span class="ck ck-new">→</span><span><strong>Conversion tracking:</strong> If a social enquiry is converted to a real order, the ticket is linked to the order record so management can see how much revenue originated from social media.</span></li>
+  </ul>
+</div>
+
+
+<!-- 05 ORDER STATUS PIPELINE -->
+<h2><span class="sec-num">05</span> Order Status Pipeline</h2>
+
+<div class="tl">
+  <div class="tl-item">
+    <div class="tl-dot" style="background:#FEF3C7;">✦</div>
+    <div class="tl-content">
+      <div class="tl-title"><span class="badge b-amber">New</span> &nbsp;Order Received</div>
+      <div class="tl-desc">Order has arrived. For email orders, the unread alert fires. For social enquiries, an auto-redirect DM is sent. Sales/Admin must review and confirm within working hours (Mon–Sat, 10am–5pm).</div>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot" style="background:#DBEAFE;">✔</div>
+    <div class="tl-content">
+      <div class="tl-title"><span class="badge b-blue">Confirmed</span> &nbsp;Order Accepted</div>
+      <div class="tl-desc">Sales has verified the order: date, size, flavour, delivery zone (Ikoyi area restrictions apply), and any custom design details. A confirmation is sent to the customer. 48-hour lead time is confirmed. Deposit collected if applicable.</div>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot" style="background:#EDE9FE;">⚙</div>
+    <div class="tl-content">
+      <div class="tl-title"><span class="badge b-purple">In Production</span> &nbsp;Kitchen Working</div>
+      <div class="tl-desc">Kitchen team notified via dashboard and WhatsApp group. They review item notes — flavour combinations, buttercream design, size, allergen flags — and update status to "In Progress." For multi-tier and wedding cakes, production spans multiple days.</div>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot" style="background:#FFEDD5;">🚚</div>
+    <div class="tl-content">
+      <div class="tl-title"><span class="badge b-orange">Ready / Out for Delivery</span> &nbsp;Dispatched</div>
+      <div class="tl-desc">Production complete. Item packaged with refrigeration instructions included. If delivery: dispatched to approved Lagos zone (Island or Mainland per delivery policy). If pickup: customer notified to collect from Ikoyi. Delivery team updates status on dashboard.</div>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot" style="background:#D1FAE5;">★</div>
+    <div class="tl-content">
+      <div class="tl-title"><span class="badge b-green">Completed</span> &nbsp;Order Fulfilled</div>
+      <div class="tl-desc">Order delivered or collected. Customer receives a follow-up message with care instructions (refrigerate immediately, consume within 1 week). Order archived and contributes to revenue dashboard. Optional: Zapier triggers a review request email.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 06 DEPARTMENTS -->
+<h2><span class="sec-num">06</span> Department Responsibilities</h2>
+
+<div class="dept-grid">
+  <div class="dept-card" style="border-top-color: #3B82F6;">
+    <div class="dept-icon">📋</div>
+    <div class="dept-name">Sales / Admin</div>
+    <ul class="dept-list">
+      <li>Receives all new orders from all channels</li>
+      <li>Handles unread email alerts</li>
+      <li>Reviews and responds to social DMs</li>
+      <li>Confirms order details with customer</li>
+      <li>Logs phone/WhatsApp orders manually</li>
+      <li>Updates order to "Confirmed"</li>
+      <li>Flags delivery zone restrictions</li>
+    </ul>
+  </div>
+  <div class="dept-card" style="border-top-color: #8B5CF6;">
+    <div class="dept-icon">👩‍🍳</div>
+    <div class="dept-name">Kitchen / Production</div>
+    <ul class="dept-list">
+      <li>Notified when order is confirmed</li>
+      <li>Reviews flavour, size, allergen notes</li>
+      <li>Updates status to "In Production"</li>
+      <li>Tracks multi-day production items</li>
+      <li>Marks production "Done" when complete</li>
+      <li>Alerts delivery/admin when ready</li>
+    </ul>
+  </div>
+  <div class="dept-card" style="border-top-color: #F97316;">
+    <div class="dept-icon">🚚</div>
+    <div class="dept-name">Management</div>
+    <ul class="dept-list">
+      <li>Real-time view of all orders and statuses</li>
+      <li>Revenue and volume reporting</li>
+      <li>Monitors kitchen production pipeline</li>
+      <li>Reviews social enquiry conversions</li>
+      <li>Identifies missed or at-risk orders</li>
+      <li>Full dashboard read/write access</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- 07 TOOLS -->
+<h2><span class="sec-num">07</span> Tools & Integrations</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Role in the System</th>
+      <th>Est. Monthly Cost</th>
+      <th>Priority</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Zapier</strong></td>
+      <td>The automation backbone. Connects Gmail, Shopify, WhatsApp, Instagram/Meta, and Airtable. Triggers alerts and auto-replies. Recommended: Starter plan for 5-channel coverage.</td>
+      <td>$20–$30/mo</td>
+      <td>🔴 Essential</td>
+    </tr>
+    <tr>
+      <td><strong>Airtable</strong></td>
+      <td>Central order database and dashboard engine. Stores all orders, notes, statuses, and department updates in a structured, searchable table.</td>
+      <td>Free–$10/mo</td>
+      <td>🔴 Essential</td>
+    </tr>
+    <tr>
+      <td><strong>Gmail (existing)</strong></td>
+      <td>Requires setting up label filters for info@ and events@ inboxes so Zapier knows which emails are order-related.</td>
+      <td>Free (existing)</td>
+      <td>🔴 Essential</td>
+    </tr>
+    <tr>
+      <td><strong>Shopify (existing)</strong></td>
+      <td>Website order webhook already emits order data. Zapier connects via native Shopify integration — no extra Shopify cost.</td>
+      <td>Free (existing plan)</td>
+      <td>🔴 Essential</td>
+    </tr>
+    <tr>
+      <td><strong>WhatsApp Business API</strong></td>
+      <td>Sends instant alerts to the Salt team when new email/social orders arrive. Also handles automated customer redirect messages from WhatsApp enquiries.</td>
+      <td>~$5–10/mo</td>
+      <td>🟡 Recommended</td>
+    </tr>
+    <tr>
+      <td><strong>Meta Business Suite</strong></td>
+      <td>Manages Instagram and Facebook DMs. Zapier connects to Meta Business Suite to log social enquiries and trigger auto-DM replies. Free to use; Salt already has an account.</td>
+      <td>Free</td>
+      <td>🟡 Recommended</td>
+    </tr>
+    <tr>
+      <td><strong>Salt Order Dashboard</strong></td>
+      <td>The custom-built React dashboard (provided separately) — a branded, real-time view of all orders, statuses, channels, and department updates.</td>
+      <td>One-time build</td>
+      <td>🔴 Essential</td>
+    </tr>
+    <tr class="cost-total">
+      <td colspan="2"><strong>Estimated Total Monthly Running Cost</strong></td>
+      <td><strong>~₦35,000–60,000/mo<br/>(~$25–45 USD)</strong></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+
+<!-- 08 GMAIL SETUP -->
+<h2><span class="sec-num">08</span> Gmail Unread Email Alert — Setup Guide</h2>
+
+<h3>Step 1 — Create Order Labels in Gmail</h3>
+<p>In Gmail → Settings → Labels → Create new labels: <code>Salt-Orders</code> and <code>Salt-Events</code>. Apply the Orders label to info@saltlagos.com and the Events label to events@saltlagos.com order-type emails.</p>
+
+<h3>Step 2 — Create Gmail Filters</h3>
+<p>Set up filters that auto-apply labels based on subject keywords (e.g. "order", "cake", "delivery", "wedding") or sender patterns. This ensures Zapier only triggers on genuine order emails, not newsletters or spam.</p>
+
+<h3>Step 3 — Build the Zapier Workflow</h3>
+<p><strong>Trigger:</strong> Gmail — New Email matching label "Salt-Orders" <br/>
+<strong>Action 1:</strong> Airtable — Create record in Orders table (customer name parsed from email, message body, timestamp)<br/>
+<strong>Action 2:</strong> WhatsApp Business — Send message to Salt admin group: <em>"🍰 New Salt order email from [sender]! Check the dashboard now."</em><br/>
+<strong>Action 3:</strong> Gmail — Send auto-reply to customer: <em>"Hi! We've received your enquiry and will get back to you within a few hours. Order via saltlagos.com for fastest service."</em></p>
+
+<h3>Step 4 — Social Media Auto-Reply Setup</h3>
+<p>In Meta Business Suite → Automation → create an Instant Reply for Instagram and Facebook DMs: <em>"Hi! 🍰 Salt Lagos doesn't accept orders via DM. Please visit saltlagos.com or email info@saltlagos.com. We look forward to serving you!"</em>. Zapier then logs the DM as a Social Enquiry ticket in Airtable for the Sales team to review.</p>
+
+<div class="callout callout-info">
+  <div class="callout-label label-gold">⏱ Alert Speed</div>
+  <p style="margin:0">On Zapier's paid Starter plan, email and social triggers fire within <strong>1–2 minutes</strong>. On the free plan, checks happen every 15 minutes — acceptable for normal orders but too slow for last-minute order requests, which carry a premium and require quick turnaround. The paid plan is strongly recommended for Salt's volume.</p>
+</div>
+
+
+<!-- 09 IMPLEMENTATION -->
+<h2><span class="sec-num">09</span> Implementation Plan</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Phase</th>
+      <th>Tasks</th>
+      <th>Timeline</th>
+      <th>Owner</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Phase 1</strong><br/>Foundation</td>
+      <td>Set up Airtable database. Create Gmail labels and filters for info@ and events@. Connect Shopify webhook to Zapier. Test Shopify → Airtable flow.</td>
+      <td>Days 1–4</td>
+      <td>Admin / Consultant</td>
+    </tr>
+    <tr>
+      <td><strong>Phase 2</strong><br/>Email + Social Automation</td>
+      <td>Build Gmail → Airtable Zap with WhatsApp alert. Set up Meta Business Suite auto-DM reply. Build Meta → Airtable social enquiry logging Zap. Test all flows end-to-end.</td>
+      <td>Days 5–10</td>
+      <td>Consultant + Admin</td>
+    </tr>
+    <tr>
+      <td><strong>Phase 3</strong><br/>Dashboard Go-Live</td>
+      <td>Deploy Salt Order Dashboard connected to Airtable. Configure department access views. Train Sales, Kitchen, and Management on status updates and the unread alert workflow.</td>
+      <td>Days 11–16</td>
+      <td>Developer + Admin</td>
+    </tr>
+    <tr>
+      <td><strong>Phase 4</strong><br/>Parallel Run & Launch</td>
+      <td>Run new system in parallel with existing workflow for 1 week. Gather staff feedback. Fix edge cases. Disable manual ad hoc processes. Monthly review with management.</td>
+      <td>Days 17–21</td>
+      <td>Management</td>
+    </tr>
+  </tbody>
+</table>
+
+
+<!-- 10 PLAN COMPARISON -->
+<h2><span class="sec-num">10</span> Plan 1 — Strengths & Limitations</h2>
+
+<table>
+  <thead>
+    <tr><th>Aspect</th><th>Plan 1 (Zapier + Airtable)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Cost</strong></td><td>Low — ~$25–45/month total. No long-term contracts.</td></tr>
+    <tr><td><strong>Setup Speed</strong></td><td>Fast — 2–3 weeks. No developer needed for core setup.</td></tr>
+    <tr><td><strong>Flexibility</strong></td><td>Very high. Airtable is fully customisable. Zapier can connect to almost any future tool.</td></tr>
+    <tr><td><strong>Ease of Use</strong></td><td>Moderate. Airtable has a learning curve; the custom dashboard simplifies day-to-day use.</td></tr>
+    <tr><td><strong>CRM / Customer History</strong></td><td>Basic. Airtable stores order records but isn't a full CRM — no built-in customer profiles, repeat order tracking, or marketing automation.</td></tr>
+    <tr><td><strong>Scalability</strong></td><td>Good for current volume. May need upgrading if Salt opens a second kitchen or significantly grows the team.</td></tr>
+    <tr><td><strong>Best For</strong></td><td>Salt's current stage — a single-kitchen premium bakery that needs immediate order visibility without heavy investment or complex tooling.</td></tr>
+  </tbody>
+</table>
+
+<p><em>See Plan 2 for a more integrated approach using Shopify + HubSpot/Zoho CRM for deeper customer relationship management and marketing automation.</em></p>
+
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <span>Salt Lagos · Plan 1: Zapier + Airtable · Feb 2026</span>
+  <span>Confidential — Internal Use Only</span>
+</div>
+
+</body>
+</html>
